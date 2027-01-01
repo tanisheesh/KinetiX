@@ -1160,7 +1160,6 @@ export default function KinetiXStage3D({
         rp.z + Math.sin(rp.heading) * frontOffset
       );
       let minObsWorld = 8.0; // 120 cm max visual range (8.0 * 15 = 120 cm)
-      let hitObsObj: ArenaObstacle | null = null;
 
       const halfCone = (7.5 * Math.PI) / 180;
       [-halfCone, -halfCone * 0.5, 0, halfCone * 0.5, halfCone].forEach((off) => {
@@ -1173,9 +1172,6 @@ export default function KinetiXStage3D({
           let o: THREE.Object3D | null = hits[0].object;
           while (o && !o.userData?.obsId && o !== obstaclesGroup) o = o.parent;
           const t = o?.userData?.obsType;
-          const foundObs = propsRef.current.obstacles.find(
-            (item) => item.id === o?.userData?.obsId
-          );
           let dist = hits[0].distance;
           if (t === "foam" && !yoloOn && !slamOn) {
             dist *= 1.85;
@@ -1184,7 +1180,6 @@ export default function KinetiXStage3D({
           }
           if (dist < minObsWorld) {
             minObsWorld = dist;
-            if (foundObs) hitObsObj = foundObs;
           }
         }
       });
@@ -1204,7 +1199,7 @@ export default function KinetiXStage3D({
 
       const obsCm = Math.max(2.0, Math.min(120.0, minObsWorld * WORLD_TO_CM));
       const cm = Math.max(2.0, Math.min(120.0, minTotalWorld * WORLD_TO_CM));
-      return { cm, obsCm, worldLen: cm / WORLD_TO_CM, hitObsObj };
+      return { cm, obsCm, worldLen: cm / WORLD_TO_CM };
     };
 
     // --- 2D OCCUPANCY GRID + A* (A-STAR) PATHFINDER WITH CAR C-SPACE INFLATION ---
@@ -1480,7 +1475,7 @@ export default function KinetiXStage3D({
       pickPad.position.set(cur.cylinderPos.x, 0.012, cur.cylinderPos.z);
       targetPad.position.set(cur.targetPos.x, 0.012, cur.targetPos.z);
 
-      const { cm, obsCm, worldLen, hitObsObj } = computeSonar(
+      const { cm, obsCm, worldLen } = computeSonar(
         rp,
         activePickPos,
         cur.yoloEnabled,

@@ -306,9 +306,9 @@ export default function PlaygroundPage() {
   const handleExportBlackbox = (format: "csv" | "json") => {
     const data = historyRef.current;
     if (data.length === 0) return;
-    let content = "";
-    let mime = "text/plain";
-    let ext = "csv";
+    let content: string;
+    let mime: string;
+    let ext: string;
 
     if (format === "json") {
       content = JSON.stringify(data, null, 2);
