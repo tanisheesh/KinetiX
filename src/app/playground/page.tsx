@@ -4,12 +4,13 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
-import type {
-  StageTelemetry,
-  WiringFaultConfig,
-} from "@/components/kinetix-stage-3d";
+import type { StageTelemetry, WiringFaultConfig } from "@/lib/sim/types";
 
-const KinetiXStage3D = dynamic(() => import("@/components/kinetix-stage-3d"), {
+const loadStage = async () => {
+  const { KinetiXStage3D } = await import("@/components/features/kinetix-stage-3d");
+  return KinetiXStage3D;
+};
+const KinetiXStage3D = dynamic(loadStage, {
   ssr: false,
   loading: () => (
     <div className="w-full h-full bg-[#0a0a0a] flex items-center justify-center font-mono text-xs text-[#ffb300]">
@@ -736,7 +737,6 @@ export default function PlaygroundPage() {
                 obstacleThresholdCm={obstacleThresholdCm}
                 pickDistCm={pickDistCm}
                 gripClosedDeg={gripClosedDeg}
-                spinDurationMs={spinDurationMs}
                 motorPwm={motorPwm}
                 maxLoadKg={maxLoadKg}
                 singlePayloadWeightKg={singlePayloadWeightKg}
