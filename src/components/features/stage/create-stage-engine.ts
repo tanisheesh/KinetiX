@@ -64,6 +64,7 @@ function playFrameSound(rp: RobotState, cur: SimInputs): void {
     in3: rp.in3,
     in4: rp.in4,
     hasFault: faults.noCommonGnd || faults.swapLeftPolarity || faults.lowBatteryBrownout,
+    hasDelivered: rp.singleDelivered || rp.multiPayloads.some((p) => p.done),
   });
 }
 
