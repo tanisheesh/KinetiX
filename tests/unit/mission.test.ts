@@ -44,9 +44,7 @@ describe("autonomous mission", () => {
   });
 
   it("stops when the corridor is sealed", () => {
-    const obstacles = [-3.5, -1.75, 0, 1.75, 3.5].map((z) =>
-      makeObstacle({ z, w: 0.75, d: 1.75 })
-    );
+    const obstacles = [-3.5, -1.75, 0, 1.75, 3.5].map((z) => makeObstacle({ z, w: 0.75, d: 1.75 }));
     const { rp } = runSim(makeInputs({ obstacles }), 20);
     expect(rp.subStageText).toContain("NO VALID PATH");
   });

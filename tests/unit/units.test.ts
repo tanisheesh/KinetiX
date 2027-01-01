@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { cmToEchoUs, wrapAngle, worldToSonarCm } from "@/lib/sim/units";
-import { createWall } from "@/lib/sim/wall-builder";
+import { createWall } from "@/lib/sim/obstacle-factory";
+import { cmToEchoUs, worldToSonarCm, wrapAngle } from "@/lib/sim/units";
 import { makeObstacle } from "./helpers";
 
 describe("sonar conversions", () => {

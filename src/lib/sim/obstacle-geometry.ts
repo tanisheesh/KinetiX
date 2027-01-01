@@ -62,12 +62,7 @@ export function hasSegmentClearance(
  * World-space push that moves a disk out of an obstacle along the shallowest
  * local axis, or null when they do not overlap.
  */
-export function pushOutOfObstacle(
-  px: number,
-  pz: number,
-  radius: number,
-  box: Box
-): Point | null {
+export function pushOutOfObstacle(px: number, pz: number, radius: number, box: Box): Point | null {
   const local = toObstacleLocal(px, pz, box);
   const overlapX = box.w * 0.5 + radius - Math.abs(local.x);
   const overlapZ = box.d * 0.5 + radius - Math.abs(local.z);

@@ -225,10 +225,7 @@ function stepPlace(ctx: StepContext): void {
   if (advanceQueue(ctx)) {
     rp.subStageText = "DELIVERED PAYLOAD // RETURNING FOR NEXT OBJECT";
   } else {
-    finishMission(
-      ctx,
-      "MISSION COMPLETE // VALID PAYLOAD(S) DELIVERED AUTONOMOUSLY TO TARGET"
-    );
+    finishMission(ctx, "MISSION COMPLETE // VALID PAYLOAD(S) DELIVERED AUTONOMOUSLY TO TARGET");
   }
 }
 

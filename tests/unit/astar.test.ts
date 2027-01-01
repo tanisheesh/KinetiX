@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PRESET_SCENARIOS } from "@/lib/kinetix-data";
+import { PRESET_SCENARIOS } from "@/lib/scenarios";
 import { CLEARANCE_RADII, computeAStarPath, GRID_COLS, GRID_ROWS } from "@/lib/sim/astar";
 import { hasSegmentClearance } from "@/lib/sim/obstacle-geometry";
 import { makeObstacle } from "./helpers";

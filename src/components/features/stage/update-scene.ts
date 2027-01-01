@@ -1,6 +1,6 @@
 import type * as THREE from "three";
-import type { RobotState, SimInputs } from "@/lib/sim/types";
 import { CARRY_OFFSET } from "@/lib/sim/mission-fsm";
+import type { RobotState, SimInputs } from "@/lib/sim/types";
 import { clamp, pointAhead } from "@/lib/sim/units";
 import type { createArena } from "./create-arena";
 import type { createPayloadMeshes } from "./create-payload-meshes";

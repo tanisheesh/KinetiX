@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { Dispatch, SetStateAction } from "react";
 import type { ArenaObstacle } from "@/lib/kinetix-data";
 import { createRobotState } from "@/lib/sim/robot-state";
 import type { Point, SimInputs, StageTelemetry } from "@/lib/sim/types";
@@ -12,7 +11,7 @@ import { StageOverlays } from "./stage/stage-overlays";
 interface KinetiXStage3DProps extends SimInputs {
   /** Increment to send the rover back to the start dock. */
   resetId: number;
-  setObstacles: Dispatch<SetStateAction<ArenaObstacle[]>>;
+  updateObstacles: (update: (prev: ArenaObstacle[]) => ArenaObstacle[]) => void;
   setCylinderPos: (pos: Point) => void;
   selectedPart: string;
   setSelectedPart: (id: string) => void;
@@ -22,7 +21,7 @@ interface KinetiXStage3DProps extends SimInputs {
 /** Interactive digital twin: owns the WebGL engine and its HTML overlay. */
 export function KinetiXStage3D(props: KinetiXStage3DProps) {
   const { resetId, multiSortEnabled, weightDemoEnabled } = props;
-  const { setObstacles, setCylinderPos, setSelectedPart, onTelemetryUpdate } = props;
+  const { updateObstacles, setCylinderPos, setSelectedPart, onTelemetryUpdate } = props;
   const mountRef = useRef<HTMLDivElement | null>(null);
   const inputsRef = useRef<SimInputs>(props);
   const [initialRobot] = useState(() => createRobotState(props));
@@ -54,7 +53,7 @@ export function KinetiXStage3D(props: KinetiXStage3DProps) {
         container,
         getInputs: () => inputsRef.current,
         getRobot: () => robotRef.current,
-        updateObstacles: setObstacles,
+        updateObstacles,
         setCylinderPos,
         setSelectedPart,
         setDragNotice,
@@ -65,7 +64,7 @@ export function KinetiXStage3D(props: KinetiXStage3DProps) {
     } catch (error) {
       setStageError(error instanceof Error ? error.message : "WebGL could not start.");
     }
-  }, [attempt, onTelemetryUpdate, setCylinderPos, setObstacles, setSelectedPart]);
+  }, [attempt, onTelemetryUpdate, setCylinderPos, setSelectedPart, updateObstacles]);
 
   const retry = () => {
     setStageError(null);
@@ -73,7 +72,7 @@ export function KinetiXStage3D(props: KinetiXStage3DProps) {
   };
 
   return (
-    <div className="relative w-full h-full overflow-hidden bg-[#0a0a0a] touch-none">
+    <div className="relative w-full h-full overflow-hidden bg-canvas touch-none">
       <div
         ref={mountRef}
         role="img"
@@ -83,16 +82,16 @@ export function KinetiXStage3D(props: KinetiXStage3DProps) {
       {stageError ? (
         <div
           role="alert"
-          className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#0a0a0a] p-6 text-center font-mono text-xs text-[#f2efe9]"
+          className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-canvas p-6 text-center font-mono text-xs text-ink"
         >
-          <p className="font-bold text-[#ff2a2a]">3D STAGE OFFLINE</p>
-          <p className="max-w-md text-[#a5a199]">
+          <p className="font-bold text-danger">3D STAGE OFFLINE</p>
+          <p className="max-w-md text-muted">
             {stageError} Turn on hardware acceleration or try another browser, then retry.
           </p>
           <button
             type="button"
             onClick={retry}
-            className="border border-[#ffb300] bg-[#ffb300] px-4 py-2 font-bold text-[#080808]"
+            className="border border-signal bg-signal px-4 py-2 font-bold text-canvas"
           >
             RETRY 3D STAGE
           </button>

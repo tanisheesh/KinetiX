@@ -1,15 +1,15 @@
 import type { MetadataRoute } from "next";
+import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "KinetiX — Autonomous Pick-and-Place Robotics Digital Twin",
+    name: SITE_TITLE,
     short_name: "KinetiX",
-    description:
-      "Interactive 3D WebGL Digital Twin and Hardware Telemetry Workbench for an Arduino UNO + HC-SR04 + L298N + SG90 Autonomous Pick-and-Place Robot.",
+    description: SITE_DESCRIPTION,
     start_url: "/",
     display: "standalone",
     background_color: "#080808",
-    theme_color: "#FFB300",
+    theme_color: "#080808",
     icons: [
       {
         src: "/icon.svg",

@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import type { ArenaObstacle } from "@/lib/kinetix-data";
+import { createWall } from "@/lib/sim/obstacle-factory";
 import type { Point, RobotState, SimInputs } from "@/lib/sim/types";
 import { clamp, roundPoint } from "@/lib/sim/units";
-import { createWall } from "@/lib/sim/wall-builder";
 import { findTagged } from "./obstacle-meshes";
 import type { OrbitState } from "./stage-camera";
 

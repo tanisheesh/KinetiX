@@ -20,10 +20,10 @@ const NEIGHBOURS = [
   [-1, 0, 1.0],
   [0, 1, 1.0],
   [0, -1, 1.0],
-  [1, 1, 1.414],
-  [1, -1, 1.414],
-  [-1, 1, 1.414],
-  [-1, -1, 1.414],
+  [1, 1, Math.SQRT2],
+  [1, -1, Math.SQRT2],
+  [-1, 1, Math.SQRT2],
+  [-1, -1, Math.SQRT2],
 ] as const;
 
 export interface PlannedRoute {
@@ -31,10 +31,8 @@ export interface PlannedRoute {
   blocked: boolean;
 }
 
-const toCol = (wx: number) =>
-  clamp(Math.round((wx - GRID_X_MIN) / GRID_CELL), 0, GRID_COLS - 1);
-const toRow = (wz: number) =>
-  clamp(Math.round((wz - GRID_Z_MIN) / GRID_CELL), 0, GRID_ROWS - 1);
+const toCol = (wx: number) => clamp(Math.round((wx - GRID_X_MIN) / GRID_CELL), 0, GRID_COLS - 1);
+const toRow = (wz: number) => clamp(Math.round((wz - GRID_Z_MIN) / GRID_CELL), 0, GRID_ROWS - 1);
 
 function cellCenter(idx: number): Point {
   const col = idx % GRID_COLS;

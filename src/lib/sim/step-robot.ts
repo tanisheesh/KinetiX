@@ -44,8 +44,7 @@ function stepWiringFault(ctx: StepContext): boolean {
     return true;
   }
   if (faults.swapLeftPolarity) {
-    rp.subStageText =
-      "POLARITY FAULT // LEFT MOTOR IN1/IN2 SWAPPED · CHASSIS TRAPPED IN SPIN!";
+    rp.subStageText = "POLARITY FAULT // LEFT MOTOR IN1/IN2 SWAPPED · CHASSIS TRAPPED IN SPIN!";
     rp.heading -= ctx.turnSpd * 1.4 * dt;
     setDrive(rp, "spinLeft", cur.motorPwm);
     return true;
@@ -99,8 +98,7 @@ function stepGhost(ctx: StepContext): void {
   if (!cur.ghostRaceEnabled || rp.ghostCrashed) return;
   rp.ghostX += linSpd * 0.92 * dt;
   const hit = cur.obstacles.find(
-    (o) =>
-      Math.abs(rp.ghostX - o.x) < o.w * 0.65 && Math.abs(rp.ghostZ - o.z) < o.d * 0.85
+    (o) => Math.abs(rp.ghostX - o.x) < o.w * 0.65 && Math.abs(rp.ghostZ - o.z) < o.d * 0.85
   );
   if (hit) {
     rp.ghostCrashed = true;

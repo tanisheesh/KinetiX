@@ -1,12 +1,17 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 
-const BASE = "https://kinetix.tanisheesh.in";
+// Change a date only when the content of that page changes.
+const ROUTES = [
+  { path: "", lastModified: "2027-01-02", changeFrequency: "monthly", priority: 1 },
+  { path: "/playground", lastModified: "2027-01-02", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/hardware", lastModified: "2027-01-02", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/how-it-works", lastModified: "2027-01-02", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/api-docs", lastModified: "2027-01-02", changeFrequency: "yearly", priority: 0.4 },
+  { path: "/privacy", lastModified: "2027-01-02", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/terms", lastModified: "2027-01-02", changeFrequency: "yearly", priority: 0.3 },
+] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    { url: BASE, lastModified: new Date(), changeFrequency: "weekly", priority: 1.0 },
-    { url: `${BASE}/playground`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.95 },
-    { url: `${BASE}/hardware`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.85 },
-    { url: `${BASE}/how-it-works`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.85 },
-  ];
+  return ROUTES.map(({ path, ...route }) => ({ url: `${SITE_URL}${path}`, ...route }));
 }

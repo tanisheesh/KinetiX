@@ -1,7 +1,13 @@
 import * as THREE from "three";
-import { HARDWARE_MODULES } from "@/lib/kinetix-data";
+import { HARDWARE_MODULES } from "@/lib/hardware-modules";
 import { resolveMission } from "@/lib/sim/step-robot";
-import type { Point, QueuePayloadItem, RobotState, SimInputs, StageTelemetry } from "@/lib/sim/types";
+import type {
+  Point,
+  QueuePayloadItem,
+  RobotState,
+  SimInputs,
+  StageTelemetry,
+} from "@/lib/sim/types";
 
 type Tone = "amber" | "green" | "red" | "orange" | "muted";
 
