@@ -97,6 +97,7 @@ curl -sI https://kinetix.tanisheesh.in | grep -iE "x-frame-options|x-content-typ
 |---|---|
 | **Broken production build / WebGL runtime crash** | Promote previous healthy deploy in Vercel immediately; reproduce locally via `pnpm run typecheck && pnpm run build` and check the `ssr: false` import in `playground-workbench.tsx` |
 | **Security headers missing on custom domain** | Verify `vercel.json` is tracked on `main` and redeploy without cache; re-check with `curl -sI https://kinetix.tanisheesh.in` |
+| **Deploy fails with `fatal: bad object`** | The docs-only build check could not find the last deployed commit in Vercel's shallow clone. `ignoreCommand` in `vercel.json` handles this by building; keep it, because it overrides the check in the project settings |
 | **Suspected secret leak** | Revoke/rotate any leaked token at provider immediately -> scrub/rotate env var -> verify `secret-scan.yml` (Gitleaks) & GitHub Secret Scanning clear |
 | **Custom domain / TLS cert failure** | Inspect Vercel Domains panel + GoDaddy CNAME `kinetix`; re-run `setup-subdomain.ps1` if CNAME drifted |
 
