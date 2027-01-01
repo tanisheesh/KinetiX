@@ -95,6 +95,7 @@ export interface RobotState {
   overloadStraining: boolean;
   overloadSoundPlayed: boolean;
   singleRejected: boolean;
+  singleDelivered: boolean;
   wheelRotL: number;
   wheelRotR: number;
   trailPoints: Point[];

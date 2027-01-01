@@ -47,9 +47,7 @@ function updatePayloads(
     cylinderGroup.position.set(cur.cylinderPos.x, 0, cur.cylinderPos.z);
   }
 
-  if (cur.isRunning && cur.mode === "auto" && cur.cameraMode !== "xray") {
-    ghostRover.visible = cur.ghostRaceEnabled;
-  }
+  ghostRover.visible = cur.ghostRaceEnabled;
   ghostRover.position.set(rp.ghostX, 0, rp.ghostZ);
 }
 

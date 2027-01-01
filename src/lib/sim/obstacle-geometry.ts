@@ -3,10 +3,13 @@ import type { Point } from "./types";
 
 type Box = Pick<ArenaObstacle, "x" | "z" | "w" | "d" | "angle">;
 
-/** Rotates a world point into the local frame of an obstacle. */
+/**
+ * Rotates a world point into the local frame of an obstacle. Uses the Three.js
+ * `rotation.y` convention, so the collision box matches the rendered wall.
+ */
 export function toObstacleLocal(px: number, pz: number, box: Box): Point {
-  const cosA = Math.cos(-(box.angle || 0));
-  const sinA = Math.sin(-(box.angle || 0));
+  const cosA = Math.cos(box.angle);
+  const sinA = Math.sin(box.angle);
   const dx = px - box.x;
   const dz = pz - box.z;
   return { x: dx * cosA - dz * sinA, z: dx * sinA + dz * cosA };
@@ -14,9 +17,9 @@ export function toObstacleLocal(px: number, pz: number, box: Box): Point {
 
 /** Rotates a local direction of an obstacle back to world axes. */
 export function toWorldDirection(lx: number, lz: number, box: Box): Point {
-  const cosA = Math.cos(box.angle || 0);
-  const sinA = Math.sin(box.angle || 0);
-  return { x: lx * cosA - lz * sinA, z: lx * sinA + lz * cosA };
+  const cosA = Math.cos(box.angle);
+  const sinA = Math.sin(box.angle);
+  return { x: lx * cosA + lz * sinA, z: -lx * sinA + lz * cosA };
 }
 
 /** Distance from a point to the nearest obstacle edge; negative when inside one. */

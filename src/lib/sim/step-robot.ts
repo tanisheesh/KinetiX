@@ -53,6 +53,12 @@ function stepWiringFault(ctx: StepContext): boolean {
   return false;
 }
 
+function setTeleopDrive({ rp, cur }: StepContext, lin: number, ang: number): void {
+  if (lin !== 0) setDrive(rp, lin > 0 ? "forward" : "reverse", cur.motorPwm);
+  else if (ang !== 0) setDrive(rp, ang > 0 ? "spinRight" : "spinLeft", cur.motorPwm);
+  else setDrive(rp, "stop");
+}
+
 function stepTeleop(ctx: StepContext): void {
   const { rp, cur, dt, linSpd, turnSpd, pickPos, weightKg } = ctx;
   const keys = cur.manualKeys;
@@ -60,6 +66,7 @@ function stepTeleop(ctx: StepContext): void {
   const ang = (keys.d ? turnSpd : 0) - (keys.a ? turnSpd : 0);
   rp.heading += ang * dt;
   Object.assign(rp, pointAhead(rp, lin * dt));
+  setTeleopDrive(ctx, lin, ang);
   rp.targetGripAngle = keys.gripClosed ? cur.gripClosedDeg : 90;
   rp.subStageText = "MANUAL WASD TELEOP OVERRIDE // SPACEBAR TOGGLES SG90 GRIPPER";
 

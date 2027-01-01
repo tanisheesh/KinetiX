@@ -30,7 +30,7 @@ export function estimateBatteryVoltage(currentMa: number, brownout: boolean): nu
 
 function countDelivered(rp: RobotState, isQueueMode: boolean): number {
   if (isQueueMode) return rp.multiPayloads.filter((p) => p.done).length;
-  return rp.state === "DONE" && !rp.singleRejected ? 1 : 0;
+  return rp.singleDelivered ? 1 : 0;
 }
 
 function countPayloads(cur: SimInputs): number {

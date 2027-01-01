@@ -60,6 +60,7 @@ export function createRobotState(inputs: ResetInputs): RobotState {
     overloadStraining: false,
     overloadSoundPlayed: false,
     singleRejected: false,
+    singleDelivered: false,
     wheelRotL: 0,
     wheelRotR: 0,
     trailPoints: [{ x: START_X, z: 0 }],

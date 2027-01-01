@@ -180,6 +180,7 @@ function stepCarry(ctx: StepContext): void {
     rp.state = "DONE";
     setDrive(rp, "stop");
     rp.subStageText = `PAYLOAD SLIP FAULT // GRIP_CLOSED_DEG (${cur.gripClosedDeg}°) TOO WIDE — CYLINDER DROPPED!`;
+    return;
   }
 
   const carried = pointAhead(rp, CARRY_OFFSET);
@@ -210,6 +211,7 @@ function stepPlace(ctx: StepContext): void {
       rp.hasCylinder = false;
       dropPayload(ctx, targetPos);
       if (ctx.isQueueMode) ctx.activeItem.done = true;
+      else rp.singleDelivered = true;
     }
     return;
   }
