@@ -9,6 +9,9 @@ export interface OrbitState {
   target: THREE.Vector3;
 }
 
+/** In front of the sonar cans; any closer and the sensor board fills the view. */
+const NOSE_OFFSET = 0.98;
+
 const aspectOf = (el: HTMLElement) => el.clientWidth / Math.max(1, el.clientHeight);
 
 /** Narrow screens start further out so the whole arena stays visible. */
@@ -52,7 +55,7 @@ export function updateCamera(
       camera.lookAt(ahead.x, 0.35, ahead.z);
     },
     pov: () => {
-      const nose = pointAhead(rp, 0.65);
+      const nose = pointAhead(rp, NOSE_OFFSET);
       const ahead = pointAhead(rp, 4.5);
       camera.position.set(nose.x, 0.72, nose.z);
       camera.lookAt(ahead.x, 0.3, ahead.z);
@@ -95,7 +98,7 @@ export function renderViews(
   if (!cur.pipEnabled || cur.cameraMode === "pov" || width <= 320) return;
   const small = width < 640;
   const pip = small ? { w: 132, h: 88, margin: 8 } : { w: 196, h: 128, margin: 12 };
-  const nose = pointAhead(rp, 0.68);
+  const nose = pointAhead(rp, NOSE_OFFSET);
   const ahead = pointAhead(rp, 4.2);
   pipCamera.aspect = pip.w / pip.h;
   pipCamera.updateProjectionMatrix();
