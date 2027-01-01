@@ -7,7 +7,7 @@
 
 ## Prerequisites & Versions
 
-- **Node.js `22.x+`** (local tested on Node `26.13`)
+- **Node.js `22.12+`**, `24.x` or `26.x` (tested locally on Node `26.15`; CI uses `22.x`)
 - **pnpm `10.x+`** (`pnpm-lock.yaml` uses lockfile v9.0; CI uses `pnpm/action-setup@v6`)
 - *(Optional, for physical robot)* **Arduino IDE 2.x** + **Arduino UNO R3** (ATmega328P)
 
@@ -33,15 +33,16 @@ cp .env.example .env.local
 
 | Variable | Type / Format | Required | Scope | Local Default / Source |
 |---|---|---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | Origin URL (`https://...`) | ❌ | Public | Optional override; app currently defaults statically to `https://kinetix.tanisheesh.in` |
+| `NEXT_PUBLIC_SITE_URL` | Origin URL (`https://...`) | ❌ | Public | Optional; defaults to `https://kinetix.tanisheesh.in`. Used for canonical links, the sitemap and `/llms.txt` |
+| `INDEXNOW_KEY` | 32-character hex key | ❌ | Server | Optional; `/indexnow-key.txt` returns 404 without it |
 
-> Never commit `.env`, `.env.local`, or `.env.*.local`. Linking the directory with Vercel CLI may populate `VERCEL_OIDC_TOKEN` inside `.env.local`, which is automatically gitignored.
+> Git ignores every `.env*` file except `.env.example`. Never commit one. Linking the directory with Vercel CLI may populate `VERCEL_OIDC_TOKEN` inside `.env.local`, which is automatically gitignored.
 
 ---
 
 ## 3. Local Infrastructure & Seed Data
 
-KinetiX has **no backend database, Docker containers, or migrations**. Preset warehouse scenarios (`SCEN_01`–`SCEN_03`), BOM datasheets, fault definitions, and Arduino firmware live statically in `src/lib/kinetix-data.ts`.
+KinetiX has **no backend database, Docker containers, or migrations**. Preset warehouse scenarios (`SCEN_01`–`SCEN_03`), BOM datasheets, fault definitions, and the Arduino sketch are static files in `src/lib/` (`scenarios.ts`, `hardware-modules.ts`, `wiring-faults.ts`, `firmware-sketch.ts`).
 
 ---
 
@@ -57,6 +58,7 @@ App runs at `http://localhost:3000`:
 - `http://localhost:3000/playground` — 3D WebGL Digital Twin, PiP `NOSE_CAM`, C++ Firmware Patcher, oscilloscope, A/B Ghost Race, 3-Object Sorting & Blackbox Strip Chart
 - `http://localhost:3000/hardware` — 6-subsystem datasheets, interactive 4-fault Common Ground schematic & `.ino` download
 - `http://localhost:3000/how-it-works` — Mathematical kinematics equations, truth tables & v2 architecture roadmap
+- `http://localhost:3000/api-docs` — API reference for `/api/health`
 
 ---
 
@@ -65,11 +67,15 @@ App runs at `http://localhost:3000`:
 Run the exact verification commands CI enforces before committing:
 
 ```bash
-pnpm run typecheck   # tsc --noEmit
-pnpm run build       # next build (Turbopack production build + static prerender)
+pnpm run lint          # biome lint
+pnpm run format:check  # biome format; `pnpm run format` fixes it
+pnpm run typecheck     # tsc --noEmit
+pnpm run build         # next build
+pnpm test              # vitest unit tests
+pnpm run test:e2e      # playwright + axe; uses the build from the step above
 ```
 
-> Note: `lint` (ESLint) and `test` / `test:e2e` (Vitest / Playwright) scripts are not yet configured in `package.json`. `.github/workflows/ci.yml` auto-detects and runs them as soon as they are added.
+The first browser run needs Chromium: `pnpm exec playwright install chromium`. Set `BASE_URL` to test a deployed site instead of the local build.
 
 *(If `coderabbit` CLI is installed: `coderabbit review --agent --uncommitted`)*
 
@@ -99,7 +105,7 @@ pnpm run build       # next build (Turbopack production build + static prerender
 
 | Symptom / Exact Error | Root Cause | Fix |
 |---|---|---|
-| `3D WebGL stage` stays blank or shows `INITIALIZING...` | Browser WebGL disabled / hardware acceleration off | Enable WebGL in browser flags or reload `/playground` |
+| `3D WebGL stage` stays blank or shows a retry message | Browser WebGL disabled / hardware acceleration off, or the graphics driver reset | Turn on hardware acceleration in the browser, then click the retry button |
 | No gearbox / sonar audio on first load | Browser suspended `AudioContext` prior to user gesture | Click anywhere on `/playground` or toggle `SOUND: ON` |
 | `next build` fails after switching branch/lockfile | Stale `.next/` Turbopack build cache | Remove `.next/` (`rm -rf .next`) and run `pnpm run build` |
 | Physical HC-SR04 reads `400.0 cm` constantly | Missing Common GND or swapped `D10` (`Trig`) / `D11` (`Echo`) | Verify `D10 -> Trig`, `D11 -> Echo`, and tie Battery `(-)` to Arduino `GND` |

@@ -1,5 +1,7 @@
 # Engineering Decisions — KinetiX
 
+> Times and costs in the option tables are estimates unless marked as measured.
+
 ---
 
 ## ADR-01 — Decoupling 60 Hz Three.js Kinematics from 15 Hz React Telemetry State
@@ -10,11 +12,11 @@
 
 | Option | Frame / UI Latency | Monthly Cost | Runtime Complexity | Verdict |
 |---|---|---|---|---|
-| **`physRef` (60 Hz) + Throttled `onTelemetryUpdate` (`> 65 ms` / ~15 Hz)** | `< 4 ms` WebGL · `<= 65 ms` UI lag | `$0` | Low | ✅ **Chosen** |
+| **`RobotState` (60 Hz) + Throttled `onTelemetryUpdate` (`> 65 ms` / ~15 Hz)** | `< 4 ms` WebGL · `<= 65 ms` UI lag | `$0` | Low | ✅ **Chosen** |
 | React `useState` pushed at full 60 Hz (`requestAnimationFrame`) | `16–40 ms` jank spikes on mobile | `$0` | Low | ❌ Rejected |
 | External Zustand / Redux store with per-panel selectors | `~6–10 ms` React reconcile overhead | `$0` | Medium | ❌ Rejected |
 
-**Decision & Reason:** Keep all mutable 3D kinematics, sonar raycasting, OBB collision, and motor-pin state inside `physRef` (`useRef`) at 60 Hz (`dt <= 50 ms`), and emit `StageTelemetry` snapshots to React only when `now - lastUi > 65 ms` (~15 Hz). Numeric readouts and oscilloscope waveforms remain visually responsive at 15 Hz while keeping Three.js frame times consistently smooth on mobile and desktop.
+**Decision & Reason:** Keep all mutable 3D kinematics, sonar raycasting, OBB collision, and motor-pin state inside `RobotState` (`useRef`) at 60 Hz (`dt <= 50 ms`), and emit `StageTelemetry` snapshots to React only when `now - lastTelemetry > 65 ms` (~15 Hz). Numeric readouts and oscilloscope waveforms remain visually responsive at 15 Hz while keeping Three.js frame times consistently smooth on mobile and desktop.
 
 **Tradeoff Accepted:** DOM badges and strip-chart plots trail raw 3D physics by at most `65 ms`, which is imperceptible to operators.
 
@@ -30,7 +32,7 @@
 
 | Option | Planning Time | Monthly Cost | Failure / Trap Risk | Verdict |
 |---|---|---|---|---|
-| **`57×31` C-Space A\* (`[1.35, 1.15, 0.96]`) + String-Pull + `0.48s` `REVERSE_CLEAR`** | `~0.25 ms` event-driven | `$0` | Low (resolves multi-wall mazes) | ✅ **Chosen** |
+| **`57×31` C-Space A\* (`[1.35, 1.15, 0.96]`) + String-Pull + `0.48s` `REVERSE_CLEAR`** | `~2 ms` event-driven (measured) | `$0` | Low (resolves multi-wall mazes) | ✅ **Chosen** |
 | Pure reactive Braitenberg / `d <= 20 cm` 90° spin only | `< 0.02 ms` | `$0` | High (traps in U-shaped walls) | ❌ Rejected |
 | Continuous RRT\* / Dynamic Window Approach (DWA) | `4–12 ms` per replan | `$0` | High tuning complexity | ❌ Rejected |
 
@@ -38,7 +40,7 @@
 
 **Tradeoff Accepted:** Requires signature-gated replanning (`lastPlanSig`) so A\* only runs when obstacles, goals, or state change rather than resetting `pathIdx` every frame.
 
-**Reversal Trigger:** Revisit and replace the linear `openList` scan with a binary min-heap + Jump Point Search if arena grid resolution increases `>= 4×` (`> 7,000` cells) or real-time moving obstacles force replanning every frame (`> 2 ms` per search).
+**Reversal Trigger:** Revisit and replace the linear `openList` scan with a binary min-heap + Jump Point Search if arena grid resolution increases `>= 4×` (`> 7,000` cells) or moving obstacles force replanning every frame (a search takes `~2 ms` of the `16.6 ms` frame today).
 
 ---
 
@@ -78,7 +80,7 @@
 
 **Tradeoff Accepted:** Bipolar Darlington drops inside the L298N dissipate `~2.0 V` as heat, causing brownout stalls if the battery pack sags to `4.8 V` (`FAULT_03`).
 
-**Reversal Trigger:** Migrate physical BOM and `hardware/page.tsx` schematic to `TB6612FNG` once battery endurance > `45 min` continuous duty or `3.7 V–5 V` single-cell packs become the target hardware profile.
+**Reversal Trigger:** Migrate physical BOM and `wiring-schematic.tsx` to `TB6612FNG` once battery endurance > `45 min` continuous duty or `3.7 V–5 V` single-cell packs become the target hardware profile.
 
 ---
 
@@ -101,11 +103,30 @@
 
 ---
 
+## ADR-06 — Pure Simulation Modules Tested Without a Browser
+
+**Context:** The first version kept physics, planning, drawing and React code in one 2,831-line component. Nothing could be tested without WebGL, and two bugs stayed hidden there: angled walls had mirrored collision boxes, and slipped payloads counted as delivered.
+
+### Options Considered
+
+| Option | Test Speed | Bug Isolation | Complexity | Verdict |
+|---|---|---|---|---|
+| **Pure functions in `src/lib/sim/`, Three.js in `features/stage/`** | `48` tests in `~1 s` (measured) | A failing test names the rule that broke | Medium | ✅ **Chosen** |
+| Keep one component, test only in the browser | `~70 s` for the browser suite (measured) | Only shows that a mission failed | Low | ❌ Rejected |
+| Move physics to a Web Worker | Fast | Good | High (message passing, drag latency) | ❌ Rejected |
+
+**Decision & Reason:** `stepRobot(rp, inputs, context)` advances one mutable `RobotState` and never touches React or Three.js, so a test can run a whole mission in milliseconds.
+
+**Tradeoff Accepted:** `RobotState` stays mutable to avoid garbage on every frame, so the functions have side effects on that one object.
+
+**Reversal Trigger:** Move the loop to a Web Worker if physics takes more than `4 ms` per frame on a mid-range phone.
+
+---
+
 ## What I'd do differently in v2
 
-- **Modularize Large Client Files (`kinetix-stage-3d.tsx` & `playground/page.tsx`)** — Split the `2,831`-line Three.js component into `src/lib/astar-planner.ts`, `src/lib/obb-physics.ts`, `src/lib/rover-mesh.ts`, and focused `src/components/features/` panels under `300` lines each.
 - **Swap L298N for MOSFET `TB6612FNG` + Quadrature Encoders** — Eliminates the `~2.0 V` thermal drop (~25% longer battery runtime) and replaces `TARGET_REACH_MS = 8000` open-loop timing with closed-loop wheel odometry.
-- **Ship Unit & Playwright E2E/A11y Regression Gates** — Add Vitest coverage for A\* pathing/ToF math and Playwright + `@axe-core/playwright` verification on `375px` & `1280px` viewports.
+- **Measure Real Current With an INA219** — Brings the overload check from the simulator to the physical robot.
 
 ---
 

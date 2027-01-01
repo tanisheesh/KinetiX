@@ -10,7 +10,7 @@ For local development and physical Arduino flashing, see [SETUP.md](SETUP.md).
 
 | Component | Host / Service | Region & Runtime | Configured Limits / Quotas |
 |---|---|---|---|
-| Web App & 3D Twin | Vercel (`kinetix`) | Global Edge CDN (`bom1` default) · Node `22.x` | Static prerendered routes + Next/OG image generation · docs-only builds ignored |
+| Web App & 3D Twin | Vercel (`kinetix`) | Global Edge CDN (`bom1` default) · Node `22.x` | Static prerendered routes, 2 small functions (`/api/health`, `/indexnow-key.txt`) · docs-only builds ignored |
 | Security Headers | Vercel Edge (`vercel.json`) | `/(.*)` route match | `nosniff`, `DENY` framing, HSTS (`2 yrs`), `Permissions-Policy`, `Referrer-Policy` |
 | DNS & TLS | GoDaddy → Vercel | `kinetix.tanisheesh.in` | CNAME + automatic Vercel TLS provisioning |
 
@@ -23,6 +23,7 @@ All core simulation and firmware features work with zero required environment se
 | Variable | Required | Host Location | Rotation / Sensitivity |
 |---|---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | ❌ | Vercel → Project (`kinetix`) → Settings → Environment Variables | Public — optional override (defaults to `https://kinetix.tanisheesh.in`) |
+| `INDEXNOW_KEY` | ❌ | Same place | Public by design: it is served at `/indexnow-key.txt` to prove ownership to Bing and other IndexNow engines |
 
 > Changing an env var does **not** update already-built static deployments — trigger a redeploy after editing env vars.
 
@@ -59,11 +60,14 @@ Run immediately after production deploys:
 
 ```bash
 # 1. Verify all App Router & metadata endpoints return HTTP 200
-for path in / /playground /hardware /how-it-works /sitemap.xml /robots.txt; do
+for path in / /playground /hardware /how-it-works /privacy /terms /api-docs /api/health /api/openapi.json /llms.txt /sitemap.xml /robots.txt; do
   echo "$path -> $(curl -s -o /dev/null -w "%{http_code}" https://kinetix.tanisheesh.in$path)"
 done
 
-# 2. Verify Edge security headers from vercel.json are active
+# 2. Run the browser tests against production
+BASE_URL=https://kinetix.tanisheesh.in pnpm run test:e2e
+
+# 3. Verify Edge security headers from vercel.json are active
 curl -sI https://kinetix.tanisheesh.in | grep -iE "x-frame-options|x-content-type-options|strict-transport-security|referrer-policy|permissions-policy"
 ```
 
@@ -72,6 +76,8 @@ curl -sI https://kinetix.tanisheesh.in | grep -iE "x-frame-options|x-content-typ
 - [ ] `/hardware` renders the 6-subsystem datasheets, 4-fault Common Ground schematic, and `.ino` download
 - [ ] `/how-it-works` renders the 5 mathematical equations, truth tables, and v2 roadmap
 - [ ] `/opengraph-image` and `/sitemap.xml` return `200`
+- [ ] The footer shows `All Systems Functional`
+- [ ] An unknown address returns HTTP `404`
 
 ---
 
@@ -89,7 +95,7 @@ curl -sI https://kinetix.tanisheesh.in | grep -iE "x-frame-options|x-content-typ
 
 | Incident | Immediate Action |
 |---|---|
-| **Broken production build / WebGL runtime crash** | Promote previous healthy deploy in Vercel immediately; reproduce locally via `pnpm run typecheck && pnpm run build` and check dynamic `ssr: false` guards |
+| **Broken production build / WebGL runtime crash** | Promote previous healthy deploy in Vercel immediately; reproduce locally via `pnpm run typecheck && pnpm run build` and check the `ssr: false` import in `playground-workbench.tsx` |
 | **Security headers missing on custom domain** | Verify `vercel.json` is tracked on `main` and redeploy without cache; re-check with `curl -sI https://kinetix.tanisheesh.in` |
 | **Suspected secret leak** | Revoke/rotate any leaked token at provider immediately -> scrub/rotate env var -> verify `secret-scan.yml` (Gitleaks) & GitHub Secret Scanning clear |
 | **Custom domain / TLS cert failure** | Inspect Vercel Domains panel + GoDaddy CNAME `kinetix`; re-run `setup-subdomain.ps1` if CNAME drifted |
@@ -98,8 +104,9 @@ curl -sI https://kinetix.tanisheesh.in | grep -iE "x-frame-options|x-content-typ
 
 ## 8. Monitoring & Automated Maintenance
 
-- **Logs & Analytics:** Vercel → `kinetix` → Logs & Deployments
-- **Automated Hygiene:** Renovate (`Yantra [bot]` via `renovate.yml` + `dependency-auto-merge.yml`), CodeQL (`codeql.yml`), Gitleaks (`secret-scan.yml`), Dependency Review (`dependency-review.yml`), and Monday 10:00 IST Maintenance Report (`maintenance-report.yml`) run via `.github/workflows/`.
+- **Uptime check:** `GET /api/health` returns `200` with `{ "status": "ok" }`
+- **Logs:** Vercel → `kinetix` → Logs & Deployments
+- **Automated Hygiene:** Renovate (`Yantra [bot]` via `renovate.yml` + `dependency-auto-merge.yml`), CodeQL (`codeql.yml`), Gitleaks (`secret-scan.yml`), Dependency Review (`dependency-review.yml`), SEO ping after production changes (`seo-ping.yml`), and Monday 10:00 IST Maintenance Report (`maintenance-report.yml`) run via `.github/workflows/`.
 
 ---
 
